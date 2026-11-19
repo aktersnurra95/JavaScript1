@@ -101,6 +101,9 @@ function checkAnswer(event) {
         } else {
           allAnswers[currentQuestionIndex][value] = false;
         }
+
+        //use array.some to check !!!!!
+
         break;
       case 'text':
         allAnswers[currentQuestionIndex] = [isCorrect(value.toString().toLowerCase().trim() == answers), value];
