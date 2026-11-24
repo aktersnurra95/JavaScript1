@@ -1,22 +1,35 @@
-const response = await fetch('questions.json');
-const questions = await response.json();
-
-console.log('fetched questions', questions);
-
-const div = { 'question': document.querySelector('.question'), 'options': document.querySelector('.options') };
+const elements = {
+  'question': document.querySelector('.question'),
+  'options': document.querySelector('.options')
+};
 const form = createForm();
 
 let currentQuestion;
 let currentQuestionIndex = -1;
 let correctAnswers = 0;
 let allAnswers = []; //history of all answers
+let questions;
 
-nextQuestion();
+try {
+  const response = await fetch('questions.json');
+  if (!response.ok) {
+    throw new Error(`Fetch error: ${response.status}`);
+  }
+
+  questions = await response.json();
+  console.log('fetched questions', questions);
+
+  //Start quiz
+  nextQuestion();
+
+} catch (error) {
+  console.log('Fetch error:', error);
+}
 
 function printQuestion() {
   console.log('fråga', currentQuestion.id);
 
-  div.question.innerHTML = `
+  elements.question.innerHTML = `
   <h3>Fråga ${currentQuestion.id} av ${questions.length}</h3>
   <p><b>${currentQuestion.text}</b></p>
   `;
@@ -26,7 +39,7 @@ function printQuestion() {
 
 function createForm() {
   const form = document.createElement('form');
-  div.options.append(form);
+  elements.options.append(form);
   form.addEventListener('submit', checkAnswer);
   return form;
 }
@@ -71,13 +84,15 @@ function createMultipleOptions(inputType) {
   return html;
 }
 
+function startTimer(time) {
+  //countdown timer for questions
+}
+
 //check answer and print next question
 function checkAnswer(event) {
   event.preventDefault();
   const answers = currentQuestion.answer;
-
   console.log('answers', answers);
-
 
   for (let { type, name, value, checked } of form.elements) {
     if (type === 'submit' || ((type === 'radio' || type === 'checkbox') && !checked)) continue;
@@ -102,7 +117,7 @@ function checkAnswer(event) {
           allAnswers[currentQuestionIndex][value] = false;
         }
 
-        //use array.some to check !!!!!
+        //maybe use array.some to check !!!!!
 
         break;
       case 'text':
@@ -116,31 +131,6 @@ function checkAnswer(event) {
     }
   }
 
-  /* old solution
-  const formData = new FormData(event.target);
-  const answer = formData.getAll('option');
-  console.log('raw answer', answer);
- 
-  allAnswers.push(answer);
- 
-  switch (currentQuestion.type) {
-    case 'multiple':
-      correctAnswer(answer.toString(), currentQuestion.answer.toString());
-      break;
-    case 'text':
-      correctAnswer(answer.toString().toLowerCase().trim(), currentQuestion.answer);
-      break;
-    case 'single':
-    case 'boolean':
-      correctAnswer(answer, currentQuestion.answer);
-      break;
-    case 'scale':
-      break;
-    default:
-      console.log('not a defined type');
- 
-  }
-  */
   nextQuestion();
 }
 
@@ -170,28 +160,26 @@ function nextQuestion() {
   printOptions();
 }
 
+//writes out all questions and answers with a loop
+//for each question: marks the correct answer as green,
+//marks a wrong answer as red and marks the selected answer(s)
+//with a bolder outline
 function printScore() {
   if (correctAnswers == 0) {
-    div.question.textContent = 'Du fick alla fel! :(';
+    elements.question.textContent = 'Du fick alla fel! :( (' + correctAnswers + '/' + questions.length + ')';
   } else if (correctAnswers == questions.length) {
-    div.question.textContent = 'Du fick alla rätt! (' + correctAnswers + ')';
+    elements.question.textContent = 'Grattis, du fick alla rätt! (' + correctAnswers + '/' + questions.length + ')';
   } else {
-    div.question.textContent = 'Antal rätt: ' + correctAnswers;
+    elements.question.textContent = 'Antal rätt: ' + correctAnswers + '/' + questions.length;
   }
 
   console.log('all answers', allAnswers);
 
-  /*
-  write out all questions and answers with a loop
-  for each question: mark the correct answer as green,
-  mark a correct answer wholy green and a wrong answer as red.
-  */
-
-  div.options.innerHTML = '';
+  elements.options.innerHTML = '';
   let i = 0;
   for (let { id, type, text, options, answer } of questions) {
     const questionAnswer = document.createElement('div');
-    div.options.append(questionAnswer);
+    elements.options.append(questionAnswer);
 
     let html = `<p>${id}: ${text}</p>`;
 
@@ -217,6 +205,8 @@ function printScore() {
         }
       } break;
       case 'multiple': {
+        questionAnswer.classList.add('green');
+        //MAKE QUESTION BORDER GREEN IF ALL CORRECT
         let j = 0;
         for (let option of options) {
           let color = '';
@@ -224,8 +214,10 @@ function printScore() {
             color = 'green select';
           } else if (allAnswers[i]?.[j] == false) {
             color = 'red select';
+            questionAnswer.classList.remove('green');
           } else if (answer.includes(j)) {
             color = 'green';
+            questionAnswer.classList.remove('green');
           }
           html += `<p class="option ${color}">${option}</p>`;
 
@@ -239,11 +231,19 @@ function printScore() {
         }
         break;
       case 'boolean':
-        html += `<p class="text">Du svarade: ${allAnswers[i][1] == true}</p>`;
-        if (allAnswers[i][0]) {
-          questionAnswer.classList.add('green');
+        if (typeof allAnswers[i] !== 'undefined') {
+          html += `<p class="text">Du svarade: ${allAnswers[i][1] == true}</p>`;
+          if (allAnswers[i][0]) {
+            questionAnswer.classList.add('green');
+          }
         }
-      default:
+        else {
+          html += `<p class="text">Du svarade inte på frågan.</p>`;
+        }
+        break;
+      case 'scale':
+        questionAnswer.classList.add('green');
+        break;
     }
 
     questionAnswer.innerHTML = html;
