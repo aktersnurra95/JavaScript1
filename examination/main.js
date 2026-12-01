@@ -2,7 +2,7 @@ const elements = {
   'question': document.querySelector('.question'),
   'options': document.querySelector('.options')
 };
-const expectedKeys = [];
+const expectedKeys = ['id', 'type', 'text'];
 //path or URL to questions (json file)
 const questions = await fetchQuestions('questions.json');
 const form = createForm();
@@ -21,7 +21,14 @@ else {
     if (typeof question !== 'object' || question === null) {
       throw new Error(`Fråga ${i} är inte ett objekt`);
     }
+    /*  const keys = Object.keys(questions);
+     const missing = expectedKeys.filter((key) => !keys.includes(key));
+ 
+     if (missing.length > 0) {
+       throw new Error(`Fråga ${i + 1} saknar: ${missing.join(", ")}`);
+     } */
   });
+
   nextQuestion();
 }
 
@@ -102,11 +109,9 @@ function printOptions() {
 
 function createMultipleOptions(inputType) {
   let html = '';
-  let i = 0;
-  for (const option of currentQuestion.options) {
+  currentQuestion.options.forEach((option, i) => {
     html += `<label><input type="${inputType}" name="option" value="${i}" />${option}</label><br>`;
-    i++;
-  }
+  });
   return html;
 }
 
@@ -118,8 +123,9 @@ function startTimer(time) {
 function checkAnswer(event) {
   event.preventDefault();
   const answers = currentQuestion.answer;
+  let multiTempPoints = 0;
 
-  for (let { type, name, value, checked } of form.elements) {
+  for (let { type, value, checked } of form.elements) {
     //skip elements with type submit and checked radio/checkboxes
     if (type === 'submit' || ((type === 'radio' || type === 'checkbox') && !checked)) continue;
 
@@ -134,18 +140,25 @@ function checkAnswer(event) {
           allAnswers[currentQuestionIndex] = {};
         }
         //check if answer (json answers) contains current value and add returned value to the key 'value'
-        //in the previously initialized object
-        isCorrect(answers.includes(Number(value)), value, true);
+        //in the previously initialized object, store returned value in multiTempPoints
+        multiTempPoints += isCorrect(answers.includes(Number(value)), value, true);
         break;
       case 'text':
+        //trim and lowercase answer and check against the question's answer
         isCorrect(value.toString().toLowerCase().trim() == answers, value);
         break;
       case 'range':
+        //only log answer since scale questions don't have an answers
         logAnswer({ 'answer': value });
         break;
       default:
-        console.log('not a defined type');
+        console.warn('not a defined type');
     }
+  }
+
+  //Add stored points from a multi answer questions if positive
+  if (multiTempPoints > 0) {
+    correctAnswers += multiTempPoints;
   }
 
   nextQuestion();
@@ -153,7 +166,7 @@ function checkAnswer(event) {
 
 //check if value is true, 
 function isCorrect(correct = true, value, multi = false) {
-  if (correct) {
+  if (correct && !multi) {
     console.log('Rätt svar!');
     correctAnswers++;
   } else {
@@ -161,6 +174,13 @@ function isCorrect(correct = true, value, multi = false) {
   }
   if (multi) {
     allAnswers[currentQuestionIndex][value] = correct;
+    //if its a multi answer question return 1 if correct and -1 if incorrect
+    if (correct) {
+      return 1;
+    }
+    else {
+      return -1;
+    }
   }
   else if (value != undefined) {
     logAnswer({ 'correct': correct, 'answer': value });
@@ -168,7 +188,6 @@ function isCorrect(correct = true, value, multi = false) {
   else {
     logAnswer(correct);
   }
-  return correct;
 }
 
 function logAnswer(whatToAdd) {
@@ -191,20 +210,19 @@ function printScore() {
   console.log('all answers', allAnswers);
 
   elements.options.innerHTML = '';
-  let i = 0;
-  for (let { id, type, text, options, answer } of questions) {
+
+  questions.forEach(({ id, type, text, options, answer }, i) => {
     const questionAnswer = document.createElement('div');
     elements.options.append(questionAnswer);
 
     let html = `<p>${id}: ${text}</p>`;
 
     switch (type) {
-      case 'single': {
+      case 'single':
         if (allAnswers[i]?.correct) {
           questionAnswer.classList.add('green');
         }
-        let j = 0;
-        for (let option of options) {
+        options.forEach((option, j) => {
           let color = '';
           if (j == answer && j == allAnswers[i]?.answer) {
             color = 'green select';
@@ -215,15 +233,11 @@ function printScore() {
             color = 'red select';
           }
           html += `<p class="option ${color}">${option}</p>`;
-
-          j++;
-        }
-      } break;
-      case 'multiple': {
+        });
+        break;
+      case 'multiple':
         questionAnswer.classList.add('green');
-        //MAKE QUESTION BORDER GREEN IF ALL CORRECT
-        let j = 0;
-        for (let option of options) {
+        options.forEach((option, j) => {
           let color = '';
           if (allAnswers[i]?.[j]) {
             color = 'green select';
@@ -237,10 +251,8 @@ function printScore() {
             questionAnswer.classList.remove('green');
           }
           html += `<p class="option ${color}">${option}</p>`;
-
-          j++;
-        }
-      } break;
+        });
+        break;
       case 'text':
       case 'boolean':
         html += `<p class="text">Rätt svar: ${answer}</p><br>`;
@@ -266,7 +278,5 @@ function printScore() {
     }
 
     questionAnswer.innerHTML = html;
-
-    i++;
-  }
+  });
 }
