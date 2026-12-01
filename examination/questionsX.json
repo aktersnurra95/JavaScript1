@@ -10,9 +10,19 @@
     ],
     "answer": 1
   },
-  "banan",
   {
-    "id": 3,
+    "id": 2,
+    "type": "single",
+    "text": "När föddes Gustav?",
+    "options": [
+      "1991",
+      "1995",
+      "2001"
+    ],
+    "answer": 1
+  },
+  {
+    "id": 2,
     "type": "multiple",
     "text": "Vilka av dessa är arraymetoder?",
     "options": [
@@ -28,7 +38,6 @@
   },
   {
     "id": 4,
-    "type": "text",
     "text": "Vilket nyckelord skapar en konstant?",
     "answer": "const"
   },

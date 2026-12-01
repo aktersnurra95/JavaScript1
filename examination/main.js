@@ -12,29 +12,33 @@ let currentQuestionIndex = -1;
 let correctAnswers = 0;
 let allAnswers = []; //history of all answers
 
-//Start quiz
+//check questions then start quiz
 if (!Array.isArray(questions)) {
   throw elements.options.innerHTML = new Error(`"${questions}" är inte en array`);
 }
 else {
   questions.forEach((question, i) => {
+    //check if the question is an object and that the object is not null
     if (typeof question !== 'object' || question === null) {
       throw elements.options.innerHTML = new Error(`Fråga ${i + 1} är inte ett objekt`);
     }
-    /* const keys = Object.keys(questions);
-    const missing = expectedKeys.filter((key) => !keys.includes(key));
 
+    //check if the question has the correct id in sequence
+    if (question.id != i + 1) {
+      throw elements.options.innerHTML = new Error(`Fråga ${i + 1} har fel id (${question.id})`);
+    }
+
+    //check if each question contains the specified keys
+    const keys = Object.keys(question);
+    const missing = expectedKeys.filter((key) => !keys.includes(key));
     if (missing.length > 0) {
       throw elements.options.innerHTML = new Error(`Fråga ${i + 1} saknar: ${missing.join(", ")}`);
-    } */
+    }
   });
 
-  //CHECK THAT EACH QUESTION HAS THE CORRECT ID
-
+  //Start quiz
   nextQuestion();
 }
-
-console.log('Quiz is active');
 
 async function fetchQuestions(location) {
   try {
@@ -52,7 +56,7 @@ async function fetchQuestions(location) {
 //if not last question, increment currentQuestion and run printQuestion
 function nextQuestion() {
   if (currentQuestionIndex >= questions.length - 1) {
-    console.log('last question');
+    console.log('Sista frågan');
     printScore();
     return;
   }
@@ -107,7 +111,7 @@ function printOptions() {
     default:
       form.innerHTML = '';
   }
-  form.innerHTML += `<input type="submit" class="submit" />`;
+  form.innerHTML += `<div class="submitContainer"><input type="submit" class="submit" value="Nästa fråga"></div>`;
 }
 
 //creates multiple radio/checkboxes for multi option questions
@@ -119,11 +123,7 @@ function createMultipleOptions(inputType) {
   return html;
 }
 
-function startTimer(time) {
-  //countdown timer for questions
-}
-
-//check answer and print next question
+//check answer then print next question
 function checkAnswer(event) {
   event.preventDefault();
   const answers = currentQuestion.answer;
@@ -173,16 +173,18 @@ function isCorrect(correct = true, value, multi = false) {
   if (correct && !multi) {
     console.log('Rätt svar!');
     correctAnswers++;
-  } else {
+  } else if (!correct) {
     console.log('Fel svar!');
   }
   if (multi) {
     allAnswers[currentQuestionIndex][value] = correct;
     //if its a multi answer question return 1 if correct and -1 if incorrect
     if (correct) {
+      console.log('Rätt svar!');
       return 1;
     }
     else {
+      console.log('Fel svar!');
       return -1;
     }
   }
