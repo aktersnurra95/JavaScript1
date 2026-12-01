@@ -4,7 +4,7 @@ const elements = {
 };
 const expectedKeys = ['id', 'type', 'text'];
 //path or URL to questions (json file)
-const questions = await fetchQuestions('questions.json');
+const questions = await fetchQuestions('questionsX.json');
 const form = createForm();
 
 let currentQuestion;
@@ -14,36 +14,38 @@ let allAnswers = []; //history of all answers
 
 //Start quiz
 if (!Array.isArray(questions)) {
-  console.error(new Error('ingen array'));
+  throw elements.options.innerHTML = new Error(`"${questions}" är inte en array`);
 }
 else {
   questions.forEach((question, i) => {
     if (typeof question !== 'object' || question === null) {
-      throw new Error(`Fråga ${i} är inte ett objekt`);
+      throw elements.options.innerHTML = new Error(`Fråga ${i + 1} är inte ett objekt`);
     }
-    /*  const keys = Object.keys(questions);
-     const missing = expectedKeys.filter((key) => !keys.includes(key));
- 
-     if (missing.length > 0) {
-       throw new Error(`Fråga ${i + 1} saknar: ${missing.join(", ")}`);
-     } */
+    /* const keys = Object.keys(questions);
+    const missing = expectedKeys.filter((key) => !keys.includes(key));
+
+    if (missing.length > 0) {
+      throw elements.options.innerHTML = new Error(`Fråga ${i + 1} saknar: ${missing.join(", ")}`);
+    } */
   });
+
+  //CHECK THAT EACH QUESTION HAS THE CORRECT ID
 
   nextQuestion();
 }
 
-console.log('code is still running');
+console.log('Quiz is active');
 
 async function fetchQuestions(location) {
   try {
     const response = await fetch(location);
     if (!response.ok) {
-      throw new Error(response.status);
+      throw elements.options.innerHTML = new Error(response.status);
     }
     return await response.json();
   }
   catch (error) {
-    console.error(new Error(error));
+    throw elements.options.innerHTML = new Error(error);
   }
 };
 
@@ -61,15 +63,15 @@ function nextQuestion() {
   printOptions();
 }
 
+//prints the current question to html
 function printQuestion() {
-  console.log('fråga', currentQuestion.id);
-
   elements.question.innerHTML = `
   <h3>Fråga ${currentQuestion.id} av ${questions.length}</h3>
   <p><b>${currentQuestion.text}</b></p>
   `;
 }
 
+//creates a new form, appends it to html, adds an eventListener and returns it
 function createForm() {
   const form = document.createElement('form');
   elements.options.append(form);
@@ -77,6 +79,7 @@ function createForm() {
   return form;
 }
 
+//prints options for current question to html depending on type
 function printOptions() {
   switch (currentQuestion.type) {
     case 'single':
@@ -107,6 +110,7 @@ function printOptions() {
   form.innerHTML += `<input type="submit" class="submit" />`;
 }
 
+//creates multiple radio/checkboxes for multi option questions
 function createMultipleOptions(inputType) {
   let html = '';
   currentQuestion.options.forEach((option, i) => {
@@ -194,10 +198,10 @@ function logAnswer(whatToAdd) {
   allAnswers[currentQuestionIndex] = whatToAdd;
 }
 
-//writes out all questions and answers with a loop
+//writes out all questions and answers with a loop,
 //for each question: marks the correct answer as green,
 //marks a wrong answer as red and marks the selected answer(s)
-//with a bolder outline
+//with a bold outline
 function printScore() {
   if (correctAnswers == 0) {
     elements.question.textContent = 'Du fick alla fel! :( (' + correctAnswers + '/' + questions.length + ')';
