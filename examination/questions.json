@@ -13,18 +13,18 @@
   {
     "id": 2,
     "type": "single",
-    "text": "När föddes Gustav?",
+    "text": "Vem skapade JavaScript?",
     "options": [
-      "1991",
-      "1995",
-      "2001"
+      "Guido van Rossum",
+      "Brendan Eich",
+      "James Gosling"
     ],
     "answer": 1
   },
   {
     "id": 3,
     "type": "multiple",
-    "text": "Vilka av dessa är arraymetoder?",
+    "text": "Vilka av dessa är arraymetoder i JavaScript?",
     "options": [
       "push",
       "trim",
@@ -39,13 +39,13 @@
   {
     "id": 4,
     "type": "text",
-    "text": "Vilket nyckelord skapar en konstant?",
+    "text": "Vilket nyckelord skapar en konstant i JavaScript?",
     "answer": "const"
   },
   {
     "id": 5,
     "type": "boolean",
-    "text": "Metoden toUpperCase() ändrar den sträng den anropas på.",
+    "text": "Metoden toUpperCase() ändrar den ursprungliga strängen den anropas på.",
     "answer": false
   },
   {
@@ -54,5 +54,134 @@
     "text": "Hur svår tycker du att kursen är hittills?",
     "min": 1,
     "max": 10
+  },
+  {
+    "id": 7,
+    "type": "single",
+    "text": "Vad returnerar uttrycket typeof null i JavaScript?",
+    "options": [
+      "null",
+      "undefined",
+      "object"
+    ],
+    "answer": 2
+  },
+  {
+    "id": 8,
+    "type": "multiple",
+    "text": "Vilka av följande är primitiva datatyper i JavaScript?",
+    "options": [
+      "string",
+      "array",
+      "object",
+      "boolean"
+    ],
+    "answer": [
+      0,
+      3
+    ]
+  },
+  {
+    "id": 9,
+    "type": "text",
+    "text": "Vilken operator används för strikt likhet (både värde och datatyp) i JavaScript?",
+    "answer": "==="
+  },
+  {
+    "id": 10,
+    "type": "boolean",
+    "text": "En variabel deklarerad med let har block-scope.",
+    "answer": true
+  },
+  {
+    "id": 11,
+    "type": "single",
+    "text": "Vilken metod konverterar ett JavaScript-objekt till en JSON-sträng?",
+    "options": [
+      "JSON.parse()",
+      "JSON.stringify()",
+      "JSON.toObject()"
+    ],
+    "answer": 1
+  },
+  {
+    "id": 12,
+    "type": "multiple",
+    "text": "Vilka värden räknas som 'falsy' i JavaScript?",
+    "options": [
+      "\"false\"",
+      "0",
+      "NaN",
+      "[]"
+    ],
+    "answer": [
+      1,
+      2
+    ]
+  },
+  {
+    "id": 13,
+    "type": "text",
+    "text": "Vilken arraymetod tar bort det sista elementet i en array och returnerar det?",
+    "answer": "pop"
+  },
+  {
+    "id": 14,
+    "type": "boolean",
+    "text": "Arrow-funktioner har ett eget 'this'-värde bundet till sig.",
+    "answer": false
+  },
+  {
+    "id": 15,
+    "type": "scale",
+    "text": "Hur bekväm känner du dig med asynkron programmering (Promises och async/await)?",
+    "min": 1,
+    "max": 10
+  },
+  {
+    "id": 16,
+    "type": "single",
+    "text": "Vad returnerar Array.prototype.map()?",
+    "options": [
+      "Ett enskilt värde",
+      "En ny array med samma längd",
+      "Undefined"
+    ],
+    "answer": 1
+  },
+  {
+    "id": 17,
+    "type": "multiple",
+    "text": "Vilka av dessa kan användas för att iterera över en array?",
+    "options": [
+      "forEach",
+      "for...of",
+      "filter",
+      "split"
+    ],
+    "answer": [
+      0,
+      1,
+      2
+    ]
+  },
+  {
+    "id": 18,
+    "type": "text",
+    "text": "Vilket nyckelord används för att pausa exekveringen i en async-funktion tills ett Promise har lösts?",
+    "answer": "await"
+  },
+  {
+    "id": 19,
+    "type": "boolean",
+    "text": "I JavaScript är NaN === NaN alltid sant.",
+    "answer": false
+  },
+  {
+    "id": 20,
+    "type": "scale",
+    "text": "Hur nöjd är du med tempot i undervisningen?",
+    "min": 1,
+    "max": 5
   }
 ]

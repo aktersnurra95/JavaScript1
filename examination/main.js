@@ -2,9 +2,19 @@ const elements = {
   'question': document.querySelector('.question'),
   'options': document.querySelector('.options')
 };
-const expectedKeys = ['id', 'type', 'text'];
+// keys to check for in questions array
+// checks all questions for default keys
+// and by 'type' for any additional keys
+const expectedKeys = {
+  'default': ['id', 'type', 'text'],
+  'single': ['options', 'answer'],
+  'multiple': ['options', 'answer'],
+  'text': ['answer'],
+  'boolean': ['answer'],
+  'scale': ['min', 'max']
+};
 //path or URL to questions (json file)
-const questions = await fetchQuestions('questionsX.json');
+const questions = await fetchQuestions('questions.json');
 const form = createForm();
 
 let currentQuestion;
@@ -18,24 +28,33 @@ if (!Array.isArray(questions)) {
 }
 else {
   questions.forEach((question, i) => {
+    const { id, type } = question;
     //check if the question is an object and that the object is not null
     if (typeof question !== 'object' || question === null) {
       throw elements.options.innerHTML = new Error(`Fråga ${i + 1} är inte ett objekt`);
     }
-
     //check if the question has the correct id in sequence
-    if (question.id != i + 1) {
-      throw elements.options.innerHTML = new Error(`Fråga ${i + 1} har fel id (${question.id})`);
+    if (id != i + 1) {
+      throw elements.options.innerHTML = new Error(`Fråga ${i + 1} har fel id (${id})`);
     }
-
-    //check if each question contains the specified keys
+    //check if each question contains the specified keys in expectedKeys[default]
     const keys = Object.keys(question);
-    const missing = expectedKeys.filter((key) => !keys.includes(key));
+    const missing = expectedKeys.default.filter((key) => !keys.includes(key));
     if (missing.length > 0) {
       throw elements.options.innerHTML = new Error(`Fråga ${i + 1} saknar: ${missing.join(", ")}`);
     }
+    //check if each question contains a supported type value
+    else if (!Object.keys(expectedKeys).slice(1).includes(type)) {
+      throw elements.options.innerHTML = new Error(`Fråga ${i + 1} har ogiltig type: ${type}`);
+    }
+    else {
+      //check if each question contains the specified keys in expectedKeys['type']
+      const missing = expectedKeys[type].filter((key) => !keys.includes(key));
+      if (missing.length > 0) {
+        throw elements.options.innerHTML = new Error(`Fråga ${i + 1} saknar: ${missing.join(", ")}`);
+      }
+    }
   });
-
   //Start quiz
   nextQuestion();
 }
@@ -85,33 +104,34 @@ function createForm() {
 
 //prints options for current question to html depending on type
 function printOptions() {
+  let html = '';
   switch (currentQuestion.type) {
     case 'single':
-      form.innerHTML = createMultipleOptions('radio');
+      html = createMultipleOptions('radio');
       break;
     case 'multiple':
-      form.innerHTML = createMultipleOptions('checkbox');
+      html = createMultipleOptions('checkbox');
       break;
     case 'text':
-      form.innerHTML = `<label><input type="text" name="option" /></label>`;
+      html = `<label><input type="text" name="option" /></label>`;
       break;
     case 'boolean':
-      form.innerHTML = `<label><input type="radio" name="option" value="1" />Sant</label><br>
+      html = `<label><input type="radio" name="option" value="1" />Sant</label><br>
       <label><input type="radio" name="option" value="0" />Falskt</label><br>`;
       break;
     case 'scale':
-      let html = `<input type="range" name="option" list="values" min="${currentQuestion.min}" max="${currentQuestion.max}" />`;
+      html = `<input type="range" name="option" list="values" min="${currentQuestion.min}" max="${currentQuestion.max}" />`;
       html += `<datalist id="values">`;
       for (let i = currentQuestion.min; i <= currentQuestion.max; i++) {
         html += `<option value="${i}" label="${i}"></option>`;
       }
       html += `</datalist>`;
-      form.innerHTML = html;
       break;
     default:
-      form.innerHTML = '';
+      html = 'Frågetyp inte igenkänd';
   }
-  form.innerHTML += `<div class="submitContainer"><input type="submit" class="submit" value="Nästa fråga"></div>`;
+  html += `<div class="submitContainer"><input type="submit" class="submit" value="Nästa fråga"></div>`;
+  form.innerHTML = html;
 }
 
 //creates multiple radio/checkboxes for multi option questions
@@ -159,7 +179,6 @@ function checkAnswer(event) {
         console.warn('not a defined type');
     }
   }
-
   //Add stored points from a multi answer questions if positive
   if (multiTempPoints > 0) {
     correctAnswers += multiTempPoints;
@@ -200,24 +219,35 @@ function logAnswer(whatToAdd) {
   allAnswers[currentQuestionIndex] = whatToAdd;
 }
 
+//CALCULATE MAX POINTS FROM QUESTIONS AMOUNT OF ANSWERS
+
+function calculateMaxPoints() {
+  let count = 0;
+  for (const { answer } of questions) {
+    if (answer !== undefined) {
+      count += Array.isArray(answer) ? answer.length : 1;
+    }
+  }
+  return count;
+}
+
 //writes out all questions and answers with a loop,
 //for each question: marks the correct answer as green,
 //marks a wrong answer as red and marks the selected answer(s)
 //with a bold outline
 function printScore() {
+  const maxPoints = calculateMaxPoints();
   if (correctAnswers == 0) {
-    elements.question.textContent = 'Du fick alla fel! :( (' + correctAnswers + '/' + questions.length + ')';
-  } else if (correctAnswers == questions.length) {
-    elements.question.textContent = 'Grattis, du fick alla rätt! (' + correctAnswers + '/' + questions.length + ')';
+    elements.question.textContent = `Du fick alla fel! ☹️ (${correctAnswers}/${maxPoints})`;
+  } else if (correctAnswers == maxPoints) {
+    elements.question.textContent = `Grattis, du fick alla rätt! (${correctAnswers}/${maxPoints})`;
   } else {
-    elements.question.textContent = 'Antal rätt: ' + correctAnswers + '/' + questions.length;
+    elements.question.textContent = `Antal rätt: ${correctAnswers}/${maxPoints}`;
   }
-
-  console.log('all answers', allAnswers);
 
   elements.options.innerHTML = '';
 
-  questions.forEach(({ id, type, text, options, answer }, i) => {
+  questions.forEach(({ id, type, text, options, answer, min, max }, i) => {
     const questionAnswer = document.createElement('div');
     elements.options.append(questionAnswer);
 
@@ -261,10 +291,15 @@ function printScore() {
         break;
       case 'text':
       case 'boolean':
-        html += `<p class="text">Rätt svar: ${answer}</p><br>`;
+        html += `<p class="text">Rätt svar: ${answer}</p>`;
         if (typeof allAnswers[i] !== 'undefined') {
           if (type == 'text') {
-            html += `<p class="text">Du svarade: ${allAnswers[i].answer.trim()}</p>`;
+            if (allAnswers[i].answer.trim() != "") {
+              html += `<p class="text">Du svarade: ${allAnswers[i].answer.trim()}</p>`;
+            }
+            else {
+              html += `<p class="text">Du svarade inte på frågan.</p>`;
+            }
           }
           else {
             html += `<p class="text">Du svarade: ${allAnswers[i].answer == true}</p>`;
@@ -278,11 +313,10 @@ function printScore() {
         }
         break;
       case 'scale':
-        html += `<p class="text">Du svarade: ${allAnswers[i].answer}</p>`;
-        questionAnswer.classList.add('green');
+        html += `<p class="scaleRange">(${min}-${max})</p><p class="text">Du svarade: ${allAnswers[i].answer}</p>`;
+        questionAnswer.classList.add('black');
         break;
     }
-
     questionAnswer.innerHTML = html;
   });
 }
