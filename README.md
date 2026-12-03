@@ -8,7 +8,9 @@ A simple quiz engine built with JavaScript for my Javascript 1 course assignment
 
 > [!note]
 > ## Capabilities
-> The script accepts a JSON file with the following structure, all keys are required for the respective question type:
+> The engine diplays one question at the time and corrects them after the user clicks next, at the end it displays all questions and answers as well as your answers.
+> The script accepts a JSON file with questions in the following structure, it consists of an array, each question is an object in the array with the default keys: id, type and text. All questions also have specific keys that are required for their respective type.  
+> Example:
 > ```json
 > [
 >   {
@@ -58,3 +60,18 @@ A simple quiz engine built with JavaScript for my Javascript 1 course assignment
 >   }
 > ]
 > ```
+>
+> Before running the quiz the engine will try to validate the structure of the JSON data.  
+> It displays any error to the user with more information sometimes available in the console.
+> Some errors being checked for are:
+> - JSON file not available/reachable
+> - JSON contains an array of questions
+> - Array contains at least one object that is not null (a question)
+> - All questions contain the default keys
+> - All questions have a supported type
+> - All questions contain their type specific keys
+> - Question IDs are in sequence
+
+> ## Improvements
+> Engine does not contain any of the requirements for VG, realized to late how many extra features were required and decided to polish my existing code with the remaining time.  
+> I wanted to reverse my checkAnswer function to check the question from the perspective of the questions data instead of from the forms perspective. As that makes more sense logically. I think that could make the code more efficient and readable/comprehensible.

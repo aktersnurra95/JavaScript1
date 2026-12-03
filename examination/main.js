@@ -33,15 +33,15 @@ else {
     if (typeof question !== 'object' || question === null) {
       throw elements.options.innerHTML = new Error(`Fråga ${i + 1} är inte ett objekt`);
     }
-    //check if the question has the correct id in sequence
-    if (id != i + 1) {
-      throw elements.options.innerHTML = new Error(`Fråga ${i + 1} har fel id (${id})`);
-    }
     //check if each question contains the specified keys in expectedKeys[default]
     const keys = Object.keys(question);
     const missing = expectedKeys.default.filter((key) => !keys.includes(key));
     if (missing.length > 0) {
       throw elements.options.innerHTML = new Error(`Fråga ${i + 1} saknar: ${missing.join(", ")}`);
+    }
+    //check if the question has the correct id in sequence
+    else if (id != i + 1) {
+      throw elements.options.innerHTML = new Error(`Fråga ${i + 1} har fel id (${id})`);
     }
     //check if each question contains a supported type value
     else if (!Object.keys(expectedKeys).slice(1).includes(type)) {
