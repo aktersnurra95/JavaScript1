@@ -72,6 +72,6 @@ A simple quiz engine built with JavaScript for my Javascript 1 course assignment
 > - All questions contain their type specific keys
 > - Question IDs are in sequence
 
-> ## Improvements
-> Engine does not contain any of the requirements for VG, realized to late how many extra features were required and decided to polish my existing code with the remaining time.  
-> I wanted to reverse my checkAnswer function to check the question from the perspective of the questions data instead of from the forms perspective. As that makes more sense logically. I think that could make the code more efficient and readable/comprehensible.
+## Improvements
+Engine does not contain any of the requirements for VG, realized to late how many extra features were required and decided to polish my existing code with the remaining time.  
+I wanted to reverse my checkAnswer function to check the question from the perspective of the questions data instead of from the forms perspective. As that makes more sense logically. I think that could make the code more efficient and readable/comprehensible.
