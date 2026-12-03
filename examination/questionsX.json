@@ -12,17 +12,6 @@
   },
   {
     "id": 2,
-    "type": "snigel",
-    "text": "När föddes Gustav?",
-    "options": [
-      "1991",
-      "1995",
-      "2001"
-    ],
-    "answer": 1
-  },
-  {
-    "id": 3,
     "type": "multiple",
     "text": "Vilka av dessa är arraymetoder?",
     "options": [
@@ -37,19 +26,19 @@
     ]
   },
   {
-    "id": 4,
+    "id": 3,
     "type": "text",
     "text": "Vilket nyckelord skapar en konstant?",
     "answer": "const"
   },
   {
-    "id": 5,
+    "id": 4,
     "type": "boolean",
     "text": "Metoden toUpperCase() ändrar den sträng den anropas på.",
     "answer": false
   },
   {
-    "id": 6,
+    "id": 5,
     "type": "scale",
     "text": "Hur svår tycker du att kursen är hittills?",
     "min": 1,

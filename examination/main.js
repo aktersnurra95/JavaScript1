@@ -22,7 +22,7 @@ let currentQuestionIndex = -1;
 let correctAnswers = 0;
 let allAnswers = []; //history of all answers
 
-//check questions then start quiz
+//check questions for faults then start quiz
 if (!Array.isArray(questions)) {
   throw elements.options.innerHTML = new Error(`"${questions}" är inte en array`);
 }
@@ -79,7 +79,6 @@ function nextQuestion() {
     printScore();
     return;
   }
-
   currentQuestionIndex++;
   currentQuestion = questions[currentQuestionIndex];
   printQuestion();
@@ -113,14 +112,14 @@ function printOptions() {
       html = createMultipleOptions('checkbox');
       break;
     case 'text':
-      html = `<label><input type="text" name="option" /></label>`;
+      html = `<label><input type="text" name="option"></label>`;
       break;
     case 'boolean':
-      html = `<label><input type="radio" name="option" value="1" />Sant</label><br>
-      <label><input type="radio" name="option" value="0" />Falskt</label><br>`;
+      html = `<label><input type="radio" name="option" value="1">Sant</label><br>
+      <label><input type="radio" name="option" value="0">Falskt</label><br>`;
       break;
     case 'scale':
-      html = `<input type="range" name="option" list="values" min="${currentQuestion.min}" max="${currentQuestion.max}" />`;
+      html = `<input type="range" name="option" list="values" min="${currentQuestion.min}" max="${currentQuestion.max}" value="0">`;
       html += `<datalist id="values">`;
       for (let i = currentQuestion.min; i <= currentQuestion.max; i++) {
         html += `<option value="${i}" label="${i}"></option>`;
@@ -138,7 +137,7 @@ function printOptions() {
 function createMultipleOptions(inputType) {
   let html = '';
   currentQuestion.options.forEach((option, i) => {
-    html += `<label><input type="${inputType}" name="option" value="${i}" />${option}</label><br>`;
+    html += `<label><input type="${inputType}" name="option" value="${i}">${option}</label><br>`;
   });
   return html;
 }

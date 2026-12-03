@@ -51,7 +51,7 @@
   {
     "id": 6,
     "type": "scale",
-    "text": "Hur svår tycker du att kursen är hittills?",
+    "text": "Hur svår tycker du att kursen är hittills? (1 = Lätt, 10 = Svårt)",
     "min": 1,
     "max": 10
   },
@@ -134,7 +134,7 @@
   {
     "id": 15,
     "type": "scale",
-    "text": "Hur bekväm känner du dig med asynkron programmering (Promises och async/await)?",
+    "text": "Hur bekväm känner du dig med asynkron programmering (Promises och async/await)? (1 = Kan inte, 10 = Säker)",
     "min": 1,
     "max": 10
   },
@@ -180,7 +180,7 @@
   {
     "id": 20,
     "type": "scale",
-    "text": "Hur nöjd är du med tempot i undervisningen?",
+    "text": "Hur nöjd är du med tempot i undervisningen? (1 = Missnöjd, 10 = Nöjd)",
     "min": 1,
     "max": 5
   }
