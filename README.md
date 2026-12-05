@@ -8,8 +8,10 @@ A simple quiz engine built with JavaScript for my Javascript 1 course assignment
 
 > [!note]
 > ## Capabilities
-> The engine diplays one question at the time and corrects them after the user clicks next, at the end of the quiz it displays all questions and answers alongside the users answers.
-> The script accepts a JSON file with questions in an array, each question is an object with the default keys: id, type and text. All questions also have specific keys that are required for their respective type.  
+> The engine diplays one question at a time and corrects them after the user clicks next.
+> At the end of the quiz it displays all questions and answers alongside the users answers.
+> The script accepts a JSON file with questions in an array, each question is an object with the default keys: id, type and text.
+> All questions also have specific keys that are required for their respective type.  
 > See the structure in the following example:
 > ```json
 > [
